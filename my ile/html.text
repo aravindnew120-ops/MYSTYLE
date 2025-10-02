@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>My eBook Reader</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.13.216/pdf.min.js"></script>
+  <style>
+    body { text-align: center; }
+    canvas { border: 1px solid #ccc; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>My eBook Reader</h1>
+  <canvas id="pdf-render"></canvas>
+
+  <script>
+    // మీ PDF file path (repo లోని root లో ఉన్న ఫైల్ పేరు)
+    const url = 'sample.pdf';  
+
+    let pdfDoc = null,
+        pageNum = 1,
+        scale = 1.2,
+        canvas = document.getElementById('pdf-render'),
+        ctx = canvas.getContext('2d');
+
+    // Load the PDF
+    pdfjsLib.getDocument(url).promise.then(pdfDoc_ => {
+      pdfDoc = pdfDoc_;
+      renderPage(pageNum);
+    });
+
+    function renderPage(num) {
+      pdfDoc.getPage(num).then(page => {
+        const viewport = page.getViewport({ scale: scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderCtx = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+
+        page.render(renderCtx);
+      });
+    }
+  </script>
+</body>
+</html>
